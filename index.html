@@ -3,924 +3,248 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Анкета Модератора</title>
+  <title>Анкета модератора</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #0b0f19; color: #fff; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 20px 12px; }
-    .flip-scene { width: 100%; max-width: 440px; perspective: 1400px; }
-    .flip-inner { position: relative; width: 100%; transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1); transform-style: preserve-3d; }
-    .flip-scene.flipped .flip-inner { transform: rotateY(180deg); }
-    .card-face { width: 100%; border-radius: 20px; padding: 22px 18px; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-    .card-front { background: #111827; border: 1.5px solid #0ea5e9; box-shadow: 0 0 25px rgba(14, 165, 233, 0.25); position: relative; z-index: 2; }
-    .card-back { background: linear-gradient(180deg, #0284c7 0%, #1e3a8a 100%); border: 1.5px solid #38bdf8; box-shadow: 0 0 25px rgba(56, 189, 248, 0.35); position: absolute; top: 0; left: 0; transform: rotateY(180deg); z-index: 1; }
-    .top-bar { display: flex; justify-content: flex-end; margin-bottom: 12px; }
-    .hint-btn { background: rgba(15, 23, 42, 0.8); border: 1px solid #38bdf8; color: #38bdf8; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: 0.2s; }
-    .hint-btn:hover { background: #0ea5e9; color: #0f172a; }
-    .title { text-align: center; font-size: 26px; font-weight: 800; color: #7dd3fc; text-shadow: 0 0 15px rgba(56, 189, 248, 0.6); line-height: 1.2; margin-bottom: 22px; text-transform: uppercase; }
-    .step-badge { text-align: center; color: #4ade80; font-size: 14px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 18px; text-transform: uppercase; }
-    .form-group { margin-bottom: 16px; }
-    label { display: block; font-size: 11px; font-weight: 700; color: #38bdf8; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.4px; }
-    input[type="text"], input[type="number"], input[type="tel"], textarea { width: 100%; background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px 14px; color: #f8fafc; font-size: 14px; outline: none; transition: 0.2s; }
-    input::placeholder, textarea::placeholder { color: #64748b; }
-    input:focus, textarea:focus { border-color: #38bdf8; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .choice-btn { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; padding: 11px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; }
-    .choice-btn.active { background: rgba(14, 165, 233, 0.2); border-color: #38bdf8; color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.2); }
-    .check-option { display: flex; align-items: center; gap: 10px; background: #1e293b; border: 1px solid #334155; padding: 11px 12px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700; color: #e2e8f0; transition: 0.2s; }
-    .check-option.active { background: rgba(14, 165, 233, 0.2); border-color: #38bdf8; color: #38bdf8; }
-    .check-box { width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid #64748b; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; color: transparent; background: #0f172a; flex-shrink: 0; transition: 0.2s; }
-    .check-option.active .check-box { border-color: #38bdf8; background: #0ea5e9; color: #082f49; }
-    .rules-wrap { margin-bottom: 18px; }
-    .rules-btn { width: 100%; background: rgba(14, 165, 233, 0.1); border: 1.5px dashed #38bdf8; color: #38bdf8; padding: 12px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; }
-    .rules-btn.read { border-style: solid; border-color: #4ade80; color: #4ade80; background: rgba(74, 222, 128, 0.1); }
-    .rules-btn.locked { border-style: solid; border-color: #64748b; color: #94a3b8; background: rgba(30, 41, 59, 0.6); }
-    .choco-alert { background: rgba(245, 158, 11, 0.16); border: 1px solid #f59e0b; color: #fde68a; border-radius: 10px; padding: 10px 12px; font-size: 12px; font-weight: 700; text-align: center; margin-top: 8px; animation: shakeAlert 0.35s ease; }
-    @keyframes shakeAlert { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
-    .quiz-box { background: #0f172a; border: 1.5px solid #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 18px; transition: 0.25s; }
-    .quiz-box.error-highlight { border-color: #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.3); }
-    .quiz-header { font-size: 11px; font-weight: 800; color: #38bdf8; text-transform: uppercase; margin-bottom: 6px; }
-    .quiz-question { font-size: 14px; font-weight: 600; margin-bottom: 12px; line-height: 1.4; }
-    .quiz-question span { color: #4ade80; }
-    .quiz-error-msg { color: #f87171; font-size: 12px; font-weight: 700; margin-top: 8px; display: none; }
-    .radio-option { display: flex; align-items: center; gap: 10px; background: #1e293b; border: 1px solid #334155; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; cursor: pointer; font-size: 13px; line-height: 1.3; }
-    .radio-option:last-child { margin-bottom: 0; }
-    .radio-option input { accent-color: #38bdf8; width: 16px; height: 16px; flex-shrink: 0; }
-    .paint-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
-    .color-dots { display: flex; gap: 8px; align-items: center; }
-    .color-dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: 0.15s; }
-    .color-dot.active { border-color: #ffffff; transform: scale(1.15); box-shadow: 0 0 8px rgba(255, 255, 255, 0.5); }
-    .clear-sign-btn { background: #1e293b; border: 1px solid #475569; color: #cbd5e1; padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .canvas-wrap { background: #0f172a; border: 1.5px dashed #38bdf8; border-radius: 12px; position: relative; overflow: hidden; touch-action: none; }
-    .canvas-wrap.error-highlight { border-color: #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.3); }
-    #signCanvas { display: block; width: 100%; height: 170px; cursor: crosshair; touch-action: none; }
-    .canvas-placeholder { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #475569; font-size: 13px; font-weight: 600; pointer-events: none; user-select: none; }
-    .sign-preview-img { width: 100%; max-height: 90px; object-fit: contain; background: #0f172a; border-radius: 6px; border: 1px solid #334155; margin-top: 4px; }
-    .primary-btn { width: 100%; background: #0ea5e9; color: #082f49; border: none; border-radius: 10px; padding: 14px; font-size: 15px; font-weight: 800; text-transform: uppercase; cursor: pointer; transition: 0.2s; margin-top: 6px; }
-    .primary-btn:hover { background: #38bdf8; }
-    .step-nav { display: flex; gap: 10px; margin-top: 6px; }
-    .step-nav .primary-btn { flex: 1; width: auto; margin-top: 0; }
-    .back-btn { flex: 0 0 38%; background: #334155; color: #f1f5f9; border: 1px solid #475569; border-radius: 10px; padding: 14px 10px; font-size: 14px; font-weight: 800; cursor: pointer; transition: 0.2s; }
-    .back-btn:hover { background: #475569; }
-    .secondary-btn { width: 100%; background: #ffffff; color: #0f172a; border: none; border-radius: 10px; padding: 14px; font-size: 14px; font-weight: 800; text-transform: uppercase; cursor: pointer; margin-top: 12px; }
-    .edit-btn { width: 100%; background: transparent; border: 1px solid #38bdf8; color: #38bdf8; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 14px; }
-    .hint-title { text-align: center; font-size: 20px; font-weight: 800; margin-bottom: 16px; text-transform: uppercase; }
-    .hint-item { background: rgba(15, 23, 42, 0.45); border: 1px solid rgba(125, 211, 252, 0.3); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
-    .hint-item h4 { font-size: 12px; color: #7dd3fc; text-transform: uppercase; margin-bottom: 4px; }
-    .hint-item p { font-size: 13px; color: #f1f5f9; line-height: 1.35; }
-    .hint-item strong { color: #7dd3fc; }
-    .clicker-arena { background: radial-gradient(circle at center, rgba(251, 191, 36, 0.22) 0%, rgba(15, 23, 42, 0.85) 75%); border: 1.5px solid #fbbf24; border-radius: 14px; padding: 16px 14px; text-align: center; margin-top: 14px; position: relative; overflow: hidden; box-shadow: 0 0 20px rgba(251, 191, 36, 0.18); }
-    .clicker-header { color: #fbbf24; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; margin-bottom: 6px; text-transform: uppercase; }
-    .clicker-sub { font-size: 11px; color: #fde68a; margin-bottom: 12px; }
-    .coin-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
-    .coin-btn { width: 76px; height: 76px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b 65%, #b45309 100%); border: 3px solid #fde047; box-shadow: 0 0 22px rgba(251, 191, 36, 0.65), inset 0 0 10px rgba(255, 255, 255, 0.5); display: flex; align-items: center; justify-content: center; font-size: 34px; cursor: pointer; transition: 0.15s; animation: coinFloat 2.2s ease-in-out infinite; user-select: none; }
-    .coin-btn.claimed { animation: coinSpinOnce 0.6s ease forwards; filter: grayscale(0.25) brightness(0.9); cursor: default; box-shadow: 0 0 12px rgba(251, 191, 36, 0.35); }
-    @keyframes coinFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
-    @keyframes coinSpinOnce { 0% { transform: scale(1.15) rotateY(0deg); } 100% { transform: scale(0.95) rotateY(360deg); } }
-    .tap-action-btn { background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #451a03; border: none; border-radius: 20px; padding: 7px 16px; font-size: 12px; font-weight: 800; text-transform: uppercase; cursor: pointer; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35); transition: 0.2s; }
-    .tap-action-btn:disabled { background: rgba(251, 191, 36, 0.2); color: #fde047; border: 1px solid rgba(251, 191, 36, 0.4); box-shadow: none; cursor: default; }
-    .token-reveal-box { margin-top: 12px; animation: popIn 0.35s ease forwards; }
-    @keyframes popIn { 0% { opacity: 0; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1); } }
-    .secret-code-row { display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(0, 0, 0, 0.5); border: 1px dashed #fbbf24; padding: 8px 12px; border-radius: 8px; margin-bottom: 8px; }
-    .secret-code-text { color: #fde047; font-size: 18px; font-weight: 800; letter-spacing: 1.5px; }
-    .copy-mini-btn { background: #fbbf24; color: #451a03; border: none; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
-    .clicker-footer-text { font-size: 11px; color: #e2e8f0; line-height: 1.35; }
-    .sparkle-burst { position: absolute; font-size: 16px; pointer-events: none; animation: burstFly 0.8s ease-out forwards; }
-    @keyframes burstFly { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); } }
-    .status-banner { border-radius: 12px; padding: 12px; text-align: center; margin-bottom: 14px; }
-    .status-banner.suspicious { background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; }
-    .status-banner.suspicious .status-title { color: #f87171; }
-    .status-banner.warning { background: rgba(234, 179, 8, 0.15); border: 1px solid #eab308; }
-    .status-banner.warning .status-title { color: #facc15; }
-    .status-banner.verified { background: rgba(34, 197, 94, 0.15); border: 1px solid #22c55e; }
-    .status-banner.verified .status-title { color: #4ade80; }
-    .status-title { font-size: 14px; font-weight: 800; text-transform: uppercase; margin-bottom: 4px; }
-    .status-desc { font-size: 12px; color: #cbd5e1; }
-    .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .res-box { background: #1e293b; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; }
-    .result-grid .res-box { margin-bottom: 0; }
-    .res-label { font-size: 10px; font-weight: 700; color: #38bdf8; text-transform: uppercase; margin-bottom: 3px; }
-    .res-val { font-size: 13px; font-weight: 600; color: #f8fafc; word-break: break-word; }
-    .res-val.bad { color: #f87171; }
-    .res-val.warn { color: #facc15; }
-    .res-val.good { color: #4ade80; }
-    .res-val.gold { color: #fde047; }
-    .meta-footer { text-align: center; font-size: 11px; color: #64748b; margin-top: 12px; }
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); display: none; justify-content: center; align-items: center; padding: 14px; z-index: 100; }
-    .modal-content { background: #111827; border: 1.5px solid #38bdf8; border-radius: 16px; width: 100%; max-width: 430px; max-height: 85vh; display: flex; flex-direction: column; padding: 16px; }
-    .modal-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .close-x { background: #1e293b; border: 1px solid #334155; color: #94a3b8; width: 30px; height: 30px; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; }
-    .rules-search { width: 100%; background: #0f172a; border: 1px solid #38bdf8; border-radius: 8px; padding: 9px 12px; color: #fff; font-size: 13px; margin-bottom: 10px; }
-    .modal-body { overflow-y: auto; font-size: 13px; line-height: 1.45; color: #e2e8f0; margin-bottom: 10px; padding-right: 4px; flex: 1; }
-    .rule-item { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 9px 11px; margin-bottom: 7px; }
-    .rule-num { color: #38bdf8; font-weight: 800; }
-    .rule-name { color: #7dd3fc; font-weight: 700; }
-
-    .form-group.field-invalid input,
-    .form-group.field-invalid textarea {
-      border-color: #ef4444 !important;
-      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.18);
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .field-validation-error {
+
+    body {
+      background-color: #080c14;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .card {
+      background-color: #0d1526;
+      border: 1px solid #1e88e5;
+      border-radius: 20px;
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 0 25px rgba(30, 136, 229, 0.25);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 16px;
+    }
+
+    .hint-btn {
+      background-color: #132238;
+      color: #4fc3f7;
+      border: 1px solid #1e88e5;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hint-box {
+      display: none;
+      background-color: #132238;
+      border-left: 3px solid #4fc3f7;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #b0bec5;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    h1 {
+      text-align: center;
+      color: #4fc3f7;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 24px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
       display: block;
-      color: #f87171;
+      color: #4fc3f7;
       font-size: 12px;
       font-weight: 700;
-      margin-top: 6px;
-      animation: shakeAlert 0.35s ease;
-    }
-    .form-group.field-invalid .choice-btn,
-    .form-group.field-invalid .check-option {
-      border-color: #ef4444;
+      margin-bottom: 6px;
+      text-transform: uppercase;
     }
 
-    .hidden { display: none !important; }
+    input {
+      width: 100%;
+      background-color: #151e30;
+      border: 1px solid #263552;
+      border-radius: 10px;
+      padding: 13px 14px;
+      color: #ffffff;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input::placeholder {
+      color: #607d8b;
+    }
+
+    input:focus {
+      border-color: #4fc3f7;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(90deg, #0288d1, #29b6f6);
+      color: #050a14;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity 0.2s;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .success-screen h2 {
+      color: #4fc3f7;
+      margin-bottom: 10px;
+    }
+
+    .success-screen p {
+      color: #b0bec5;
+      font-size: 14px;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
-  <div class="flip-scene" id="flipScene">
-    <div class="flip-inner" id="flipInner">
-      <div class="card-face card-front" id="cardFront">
-        <div class="top-bar" id="topBar">
-          <button type="button" class="hint-btn" onclick="flipCard()">💡 ПОДСКАЗКА ↻</button>
-        </div>
-        <div id="step1">
-          <div class="title">АНКЕТА<br>МОДЕРАТОРА</div>
-          <div class="form-group"><label>ВАШЕ ИМЯ:</label><input type="text" id="userName" placeholder="Например: Максим"></div>
-          <div class="form-group"><label>КАК ВЫ ХОТИТЕ ЧТОБЫ МЫ ВАС НАЗЫВАЛИ (КЛИЧКА):</label><input type="text" id="userNick" placeholder="Например: Кот, Алекс"></div>
-          <div class="form-group"><label>ВАШ ВОЗРАСТ:</label><input type="number" id="userAge" placeholder="Например: 16"></div>
-          <div class="form-group"><label>НОМЕР ТЕЛЕФОНА:</label><input type="tel" id="userPhone" placeholder="+7 (999) 000-00-00"></div>
-          <button type="button" class="primary-btn" onclick="goToStep2()">ДАЛЕЕ</button>
-        </div>
-        <div id="step2" class="hidden">
-          <div class="step-badge">ШАГ 2 ИЗ 3</div>
-          <div class="form-group"><label>СКОЛЬКО ВЫ СМОЖЕТЕ СИДЕТЬ В СОЦ СЕТИ?</label><input type="text" id="onlineTime" placeholder="Например: 3-4 часа в день"></div>
-          <div class="form-group"><label>УДОБНОЕ ВРЕМЯ ДЛЯ ДЕЖУРСТВА (МОЖНО НЕСКОЛЬКО):</label>
-            <div class="grid-2">
-              <button type="button" class="choice-btn" onclick="toggleShift(this, 'Утро')">🌅 УТРО</button>
-              <button type="button" class="choice-btn" onclick="toggleShift(this, 'День')">☀️ ДЕНЬ</button>
-              <button type="button" class="choice-btn" onclick="toggleShift(this, 'Вечер')">🌆 ВЕЧЕР</button>
-              <button type="button" class="choice-btn" onclick="toggleShift(this, 'Ночь')">🌙 НОЧЬ</button>
-            </div>
-          </div>
-          <div class="form-group"><label>ДАВНО ЛИ ВЫ В СООБЩЕСТВЕ И ЧИТАЛИ ЛИ ПРАВИЛА?</label><input type="text" id="communityInfo" placeholder="Например: 3 месяца, правила читал(а)"></div>
-          <div class="rules-wrap">
-            <button type="button" class="rules-btn" id="openRulesBtn" onclick="openRulesModal()">📖 ЧИТАТЬ ВСЕ ПРАВИЛА БЕСЕДЫ</button>
-            <div class="choco-alert hidden" id="chocoAlert">🍫 Упс извините , технические шоколадки</div>
-          </div>
-          <div class="quiz-box" id="quizBox">
-            <div class="quiz-header">🎲 СЛУЧАЙНЫЙ ВОПРОС ПО ПРАВИЛАМ (ОБЯЗАТЕЛЬНО):</div>
-            <div class="quiz-question" id="quizQuestionText"></div>
-            <div id="quizOptions"></div>
-            <div class="quiz-error-msg" id="quizErrorMsg">⚠️ Выберите один из вариантов ответа выше!</div>
-          </div>
-          <div class="form-group"><label>БЫЛ ЛИ У ВАС ОПЫТ МОДЕРАЦИИ? (ГДЕ И СКОЛЬКО):</label><input type="text" id="modExp" placeholder="Например: Был модератором в чате 2 месяца"></div>
-          <div class="form-group"><label>ВАШИ ДЕЙСТВИЯ ПРИ СПАМЕ ИЛИ ОСКОРБЛЕНИЯХ:</label><textarea id="spamAction" rows="2" placeholder="Опишите ваши действия по шагам..."></textarea></div>
-          <div class="form-group"><label>ВЫ МАЛЬЧИК ИЛИ ДЕВОЧКА?</label>
-            <div class="grid-2">
-              <div class="check-option active" id="genderBoy" onclick="selectGender('Мальчик', this)"><span class="check-box">✓</span><span>👦 МАЛЬЧИК</span></div>
-              <div class="check-option" id="genderGirl" onclick="selectGender('Девочка', this)"><span class="check-box">✓</span><span>👧 ДЕВОЧКА</span></div>
-            </div>
-          </div>
-          <div class="step-nav">
-            <button type="button" class="back-btn" onclick="goBackToStep1()">← НАЗАД</button>
-            <button type="button" class="primary-btn" onclick="goToStep3()">ДАЛЕЕ</button>
-          </div>
-        </div>
-        <div id="step3" class="hidden">
-          <div class="step-badge">ШАГ 3 ИЗ 3</div>
-          <div class="form-group">
-            <label>НАРИСУЙТЕ ВАШУ ПОДПИСЬ (КАК В PAINT):</label>
-            <div class="paint-toolbar">
-              <div class="color-dots">
-                <div class="color-dot active" style="background:#38bdf8;" onclick="setBrushColor('#38bdf8', this)"></div>
-                <div class="color-dot" style="background:#ffffff;" onclick="setBrushColor('#ffffff', this)"></div>
-                <div class="color-dot" style="background:#fde047;" onclick="setBrushColor('#fde047', this)"></div>
-                <div class="color-dot" style="background:#4ade80;" onclick="setBrushColor('#4ade80', this)"></div>
-              </div>
-              <button type="button" class="clear-sign-btn" onclick="clearSignature()">🗑️ ОЧИСТИТЬ</button>
-            </div>
-            <div class="canvas-wrap" id="canvasWrap">
-              <canvas id="signCanvas"></canvas>
-              <div class="canvas-placeholder" id="canvasPlaceholder">✍️ Нарисуйте подпись пальцем или мышкой</div>
-            </div>
-            <div class="quiz-error-msg" id="signErrorMsg">⚠️ Заполните строчку — поставьте вашу подпись на холсте!</div>
-          </div>
-          <div class="step-nav">
-            <button type="button" class="back-btn" onclick="goBackToStep2()">← НАЗАД</button>
-            <button type="button" class="primary-btn" onclick="submitForm()">ОТПРАВИТЬ АНКЕТУ</button>
-          </div>
-        </div>
-        <div id="resultScreen" class="hidden">
-          <div class="status-banner suspicious" id="statusBanner">
-            <div class="status-title" id="statusTitle">🔴 ПОДОЗРИТЕЛЬНАЯ ЗАЯВКА</div>
-            <div class="status-desc" id="statusDesc">Правила не открывал, тест не сдан или заполнено слишком быстро</div>
-          </div>
-          <div class="result-grid">
-            <div class="res-box"><div class="res-label">ИМЯ:</div><div class="res-val" id="resName">Не указано</div></div>
-            <div class="res-box"><div class="res-label">КЛИЧКА:</div><div class="res-val" id="resNick">Не указано</div></div>
-            <div class="res-box"><div class="res-label">ВОЗРАСТ:</div><div class="res-val" id="resAge">Не указано</div></div>
-            <div class="res-box"><div class="res-label">ПОЛ:</div><div class="res-val" id="resGender">Мальчик</div></div>
-            <div class="res-box"><div class="res-label">ТЕЛЕФОН:</div><div class="res-val" id="resPhone">Не указано</div></div>
-            <div class="res-box"><div class="res-label">ОНЛАЙН В ДЕНЬ:</div><div class="res-val" id="resOnline">Не указано</div></div>
-          </div>
-          <div class="res-box"><div class="res-label">ВРЕМЯ ДЕЖУРСТВА:</div><div class="res-val" id="resShifts">Не выбрано</div></div>
-          <div class="res-box"><div class="res-label">В СООБЩЕСТВЕ И ПРАВИЛА (ОТВЕТ):</div><div class="res-val" id="resCommunity">Не указано</div></div>
-          <div class="res-box"><div class="res-label">ОТКРЫВАЛ ЛИ ЛИСТ ПРАВИЛ:</div><div class="res-val" id="resRulesRead">❌ Не открывал вкладку с правилами</div></div>
-          <div class="res-box"><div class="res-label">ТЕСТ НА ЗНАНИЕ ПРАВИЛ:</div><div class="res-val" id="resQuizStatus">⚪ Не ответил на вопрос</div></div>
-          <div class="res-box"><div class="res-label">ОПЫТ МОДЕРАЦИИ:</div><div class="res-val" id="resExp">Не указано</div></div>
-          <div class="res-box"><div class="res-label">ДЕЙСТВИЯ ПРИ СПАМЕ/ОСКОРБЛЕНИЯХ:</div><div class="res-val" id="resSpam">Не указано</div></div>
-          <div class="res-box hidden" id="resTokenBox"><div class="res-label">ТАЙНЫЙ ТОКЕН:</div><div class="res-val gold" id="resTokenVal">🪙 Монетка активирована</div></div>
-          <div class="res-box"><div class="res-label">ПОДПИСЬ КАНДИДАТА:</div><img id="resSignImg" class="sign-preview-img" alt="Подпись"></div>
-          <div class="meta-footer" id="metaFooter"></div>
-          <button type="button" class="edit-btn" onclick="editForm()">✏️ ИЗМЕНИТЬ</button>
-        </div>
+
+  <div class="card">
+    <div id="form-container">
+      <div class="top-bar">
+        <button type="button" class="hint-btn" onclick="toggleHint()">💡 ПОДСКАЗКА</button>
       </div>
 
-
-      <div class="card-face card-back" id="cardBack">
-        <div id="hint1">
-          <div class="hint-title">💡 ПОДСКАЗКА: ШАГ 1</div>
-          <div class="hint-item"><h4>👤 ИМЯ И КЛИЧКА</h4><p>Напиши своё настоящее имя и привычный никнейм, чтобы команда знала, как к тебе обращаться в чате.</p></div>
-          <div class="hint-item"><h4>🎂 ВОЗРАСТ</h4><p>Указывай реальный возраст — обман легко проверяется при созвоне или в переписке.</p></div>
-          <div class="hint-item"><h4>📱 НОМЕР ТЕЛЕФОНА</h4><p>Нужен только для привязки и экстренной связи с администрацией проекта.</p></div>
-          <div class="hint-item"><h4>🚦 СВЕТОФОР ЧЕСТНОСТИ</h4><p>Система автоматически проверяет, читал ли ты правила и сколько времени потратил на заполнение. Не спеши!</p></div>
-          <div class="hint-item"><h4>🤝 КОГО МЫ ИЩЕМ</h4><p>Нам нужны спокойные, справедливые и активные люди, помогающие участникам без токсичности.</p></div>
-          <button type="button" class="secondary-btn" onclick="flipCard()">↻ ВЕРНУТЬСЯ К АНКЕТЕ</button>
-        </div>
-
-
-        <div id="hint2" class="hidden">
-          <div class="hint-title">💡 ПОДСКАЗКА: ШАГ 2</div>
-          <div class="hint-item"><h4>🕒 АКТИВНОСТЬ И СМЕНЫ</h4><p>Напиши, сколько часов в день готов уделять беседе, и отметь удобные кнопки «Утро / День / Вечер / Ночь».</p></div>
-          <div class="hint-item"><h4>📖 ЧТЕНИЕ ПРАВИЛ (53 ПУНКТА)</h4><p>Обязательно нажми кнопку «Читать все правила беседы» (она открывается только 1 раз!) и подтверди прочтение внизу листа.</p></div>
-          <div class="hint-item"><h4>🎲 СЛУЧАЙНЫЙ ВОПРОС</h4><p>Система выбирает случайный пункт от 1.0 до 6.1. Используй поиск по номеру внутри правил, чтобы найти точный ответ!</p></div>
-          <div class="hint-item"><h4>🛡️ ОПЫТ МОДЕРАЦИИ</h4><p>Если опыта нет — так и напиши! Главное — твоя адекватность и желание следить за порядком.</p></div>
-          <div class="hint-item"><h4>⚔️ ВОПРОС ПРО СПАМ</h4><p>Не пиши одним словом «бан». Опиши по шагам: удаление сообщений, предупреждение или мут, доклад главному админу.</p></div>
-
-
-          <div class="clicker-arena" id="clickerArena">
-            <div class="clicker-header" id="clickerTitle">🪙 ТАЙНАЯ МОНЕТКА УДАЧИ</div>
-            <div class="clicker-sub" id="clickerSub">Нажми на монетку (доступно 1 нажатие: 0 / 1)</div>
-            <div class="coin-stage">
-              <div class="coin-btn" id="coinBtn" onclick="claimCoin()">🪙</div>
-              <button type="button" class="tap-action-btn" id="tapActionBtn" onclick="claimCoin()">👆 ЗАБРАТЬ ТОКЕН</button>
-            </div>
-            <div class="token-reveal-box hidden" id="tokenRevealBox">
-              <div class="secret-code-row">
-                <span class="secret-code-text" id="secretCodeDisplay">MOD-5923</span>
-                <button type="button" class="copy-mini-btn" id="copyTokenBtn" onclick="copySecretToken()">КОПИРОВАТЬ</button>
-              </div>
-              <div class="clicker-footer-text">🎉 Ты выбил случайный токен из 20! Он автоматически прикреплён к анкете. Напиши этот код в ЛС владельцу (<strong>@woimelgear5</strong>), чтобы забрать награду!</div>
-            </div>
-          </div>
-          <button type="button" class="secondary-btn" onclick="flipCard()">↻ ВЕРНУТЬСЯ К АНКЕТЕ</button>
-        </div>
-
-
-        <div id="hint3" class="hidden">
-          <div class="hint-title">💡 ПОДСКАЗКА: ШАГ 3</div>
-          <div class="hint-item"><h4>✍️ ЭЛЕКТРОННАЯ ПОДПИСЬ</h4><p>Нарисуй свою роспись или инициалы пальцем на экране (или мышкой на ПК) в специальном окне.</p></div>
-          <div class="hint-item"><h4>🎨 ЦВЕТ ЧЕРНИЛ И ОЧИСТКА</h4><p>Можешь выбрать цвет линии сверху над холстом или нажать «Очистить», если подпись получилась неудачно.</p></div>
-          <div class="hint-item"><h4>📜 ЧТО ОЗНАЧАЕТ ПОДПИСЬ</h4><p>Твоя подпись подтверждает, что ты указал честные данные и согласен соблюдать все правила беседы.</p></div>
-          <button type="button" class="secondary-btn" onclick="flipCard()">↻ ВЕРНУТЬСЯ К АНКЕТЕ</button>
-        </div>
-
-
-        <div id="hintResult" class="hidden">
-          <div class="hint-title">💡 ПОДСКАЗКА: ИТОГ</div>
-          <div class="hint-item"><h4>📸 СДЕЛАЙ ПОЛНЫЙ СКРИНШОТ</h4><p>Сделай скриншот всего экрана так, чтобы было видно шапку, все ответы, подпись и нижнюю строку с номером заявки.</p></div>
-          <div class="hint-item"><h4>📩 КУДА ОТПРАВЛЯТЬ ЗАЯВКУ</h4><p>Автоотправка пока в разработке — отправь готовый скриншот в личные сообщения владельцу в ВК: <strong>@woimelgear5</strong></p></div>
-          <div class="hint-item"><h4>🚦 ЧТО ЗНАЧИТ СТАТУС СВЕРХУ</h4><p>Зелёный, жёлтый или красный блок показывает, открывал ли ты правила и правильно ли ответил на контрольный вопрос.</p></div>
-          <div class="hint-item"><h4>✏️ НАШЁЛ ОПЕЧАТКУ?</h4><p>Если заметил ошибку в своих ответах до отправки скриншота — нажми кнопку «Изменить» в самом низу карточки.</p></div>
-          <button type="button" class="secondary-btn" onclick="flipCard()">↻ ВЕРНУТЬСЯ К АНКЕТЕ</button>
-        </div>
+      <div id="hint-box" class="hint-box">
+        Заполните все поля корректно. Указывайте реальный возраст и рабочий контакт для связи.
       </div>
+
+      <h1>Анкета<br>модератора</h1>
+
+      <form id="modForm" onsubmit="submitForm(event)">
+        <div class="form-group">
+          <label for="name">Ваше имя:</label>
+          <input type="text" id="name" placeholder="Например: Максим" required>
+        </div>
+
+        <div class="form-group">
+          <label for="nickname">Как вы хотите чтобы мы вас называли (кличка):</label>
+          <input type="text" id="nickname" placeholder="Например: Кот, Алекс" required>
+        </div>
+
+        <div class="form-group">
+          <label for="age">Ваш возраст:</label>
+          <input type="number" id="age" min="10" max="99" placeholder="Например: 16" required>
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Номер телефона или Telegram:</label>
+          <input type="text" id="phone" placeholder="+7 (999) 000-00-00" required>
+        </div>
+
+        <button type="submit" class="submit-btn">Отправить анкету</button>
+      </form>
+    </div>
+
+    <div id="success-screen" class="success-screen">
+      <h2>Заявка отправлена!</h2>
+      <p id="result-text"></p>
     </div>
   </div>
-
-
-  <div class="modal-overlay" id="rulesModal">
-    <div class="modal-content">
-      <div class="modal-header-row">
-        <div class="hint-title" style="margin-bottom: 0; font-size: 16px;">🗓 ПРАВИЛА БЕСЕДЫ (53)</div>
-        <button type="button" class="close-x" onclick="closeRulesModal()">✕</button>
-      </div>
-      <input type="text" class="rules-search" id="rulesSearchInput" placeholder="🔍 Поиск по номеру (напр. 2.0) или слову..." oninput="filterRules()">
-      <div class="modal-body" id="rulesListContainer"></div>
-      <button type="button" class="primary-btn" onclick="confirmRules()">✅ Я ПРОЧИТАЛ(А) ВСЕ ПРАВИЛА</button>
-    </div>
-  </div>
-
 
   <script>
-    const allRules = [
-      { num: "1.0", name: "Контент 18+", text: "Запрещены порно и эротика в любом виде." },
-      { num: "1.1", name: "Уважение", text: "Запрещены оскорбления, унижения и переход на личности." },
-      { num: "1.2", name: "Провокации", text: "Запрещены троллинг, травля (буллинг) и бейты на агрессию." },
-      { num: "1.3", name: "Фурри", text: "Отправка фурри-контента запрещена." },
-      { num: "1.4", name: "Спам и флуд", text: "Запрещены повторяющиеся и бессмысленные сообщения." },
-      { num: "1.5", name: "Финансы", text: "Запрещены попрошайничество, сборы денег и вымогательство." },
-      { num: "1.6", name: "Политика и религия", text: "Запрещены темы политики и религии (включая профили)." },
-      { num: "1.7", name: "Личные разборки", text: "Все споры переносятся строго в ЛС." },
-      { num: "1.8", name: "Реклама", text: "Запрещены несогласованные ссылки, пиар, курсы и промокоды." },
-      { num: "1.9", name: "Мошенничество", text: "Скам и вредоносные ссылки караются моментальным баном." },
-      { num: "2.0", name: "Спам ГС и «кружочками»", text: "Запрещено забивать чат голосовыми и видеосообщениями." },
-      { num: "2.1", name: "Действия админов", text: "Запрещено публично спорить с модерацией (апелляции в ЛС)." },
-      { num: "2.2", name: "Мультиаккаунтинг", text: "Запрещен обход банов и мутов через твинки." },
-      { num: "2.3", name: "Спам в ЛС", text: "Запрещена рассылка рекламы участникам чата в личку." },
-      { num: "2.4", name: "Пинги", text: "Запрещено тегать @all и участников без веской причины." },
-      { num: "2.5", name: "Закон", text: "Запрещены призывы к нарушению закона и тема запрещенных веществ." },
-      { num: "2.6", name: "Оффтоп", text: "Пишите в тематические ветки строго по их теме." },
-      { num: "2.7", name: "Коммерция", text: "Запрещены торговля, обмен и несогласованные розыгрыши." },
-      { num: "2.8", name: "Капслок", text: "Запрещено злоупотребление БОЛЬШИМИ БУКВАМИ." },
-      { num: "2.9", name: "Спойлеры", text: "Прячьте спойлеры к новым фильмам, играм и сериалам." },
-      { num: "3.0", name: "Профили", text: "Запрещены нечитаемые ники и копирование администрации." },
-      { num: "3.1", name: "Фейки", text: "Запрещена клевета на участников и дезинформация о чате." },
-      { num: "3.2", name: "Стикер-спам", text: "Запрещено отправлять более 3 стикеров или GIF подряд." },
-      { num: "3.3", name: "Язык", text: "Основной язык общения — русский." },
-      { num: "3.4", name: "Доксинг", text: "Запрещен слив чужих личных данных (номера, фото, ФИО, адреса)." },
-      { num: "3.5", name: "Шок-контент", text: "Запрещены скримеры, жесть и кликбейт." },
-      { num: "3.6", name: "Роли", text: "Не выпрашивайте права модератора." },
-      { num: "3.7", name: "Деструктив", text: "Запрещены обсуждение и романтизация селфхарма." },
-      { num: "3.8", name: "Накрутка", text: "Запрещены автопостинг, скрипты и накрутка реакций." },
-      { num: "3.9", name: "Завуалированный мат", text: "Намеки и оскорбительные аббревиатуры приравнены к мату." },
-      { num: "4.0", name: "Жалобы", text: "Не отвечайте нарушением на нарушение — используйте репорт." },
-      { num: "4.1", name: "Качество звука", text: "Запрещены громкие, пищащие и «ломающие звук» файлы." },
-      { num: "4.2", name: "Текстовые стикеры", text: "Запрещены большие символьные арты, растягивающие экран." },
-      { num: "4.3", name: "Слив переписок", text: "Запрещено пересылать сообщения из закрытых веток без согласия." },
-      { num: "4.4", name: "Дробление", text: "Не разбивайте одну короткую мысль на десятки мелких сообщений." },
-      { num: "4.5", name: "Реакции", text: "Запрещен спам реакциями и оскорбительные реакции." },
-      { num: "4.6", name: "Нейросети", text: "Запрещено забивать чат генерациями от ИИ." },
-      { num: "4.7", name: "Боты", text: "Развлекательные боты разрешены только в специальной ветке." },
-      { num: "4.8", name: "Звонки", text: "Запрещено запускать групповые звонки и трансляции без согласования." },
-      { num: "4.9", name: "Плагиат", text: "Запрещено выдавать чужие арты и фото за свои." },
-      { num: "5.0", name: "Опросы", text: "Создавать голосования в основном чате могут только админы." },
-      { num: "5.1", name: "Конфликты", text: "Модератор вправе остановить любой спор, перерастающий в ссору." },
-      { num: "5.2", name: "Лазейки", text: "Поиск дыр в правилах не освобождает от наказания." },
-      { num: "5.3", name: "Срок давности", text: "Наказание может быть выдано позже по жалобам." },
-      { num: "5.4", name: "Незнание правил", text: "Не освобождает от ответственности." },
-      { num: "5.5", name: "Редактура", text: "Админы могут менять правила без предупреждения." },
-      { num: "5.6", name: "Атмосфера", text: "Сохраняйте дружелюбный настрой и не мешайте общению других." },
-      { num: "5.7", name: "Безопасность", text: "Не переходите по подозрительным ссылкам от незнакомцев." },
-      { num: "5.8", name: "Чистка чата", text: "Мертвые аккаунты и боты удаляются без предупреждения." },
-      { num: "5.9", name: "Итоговое слово", text: "Финальное решение всегда за администрацией." },
-      { num: "6.0", name: "Согласие", text: "Находясь в беседе, вы автоматически соглашаетесь со всеми правилами." },
-      { num: "6.1", name: "Дискриминация", text: "Запрещено обзывать людей черными или белыми!" }
-    ];
+    const BOT_TOKEN = '8609671249:AAE7Gq9_c0n0dXghEZoqyUoL33gvcLSc7I8';
+    const CHAT_ID   = '2138445656';
 
-
-    const secretTokensPool = [
-      "MOD-5923", "MOD-1482", "MOD-7391", "MOD-8045", "MOD-2619",
-      "MOD-9530", "MOD-4176", "MOD-6824", "MOD-3097", "MOD-5218",
-      "MOD-8741", "MOD-1963", "MOD-7402", "MOD-3859", "MOD-9124",
-      "MOD-4670", "MOD-6385", "MOD-2049", "MOD-8517", "MOD-3794"
-    ];
-
-
-    const startTime = Date.now();
-    let currentView = 'step1';
-    let isFlipped = false;
-    let selectedGender = 'Мальчик';
-    let selectedShifts = new Array();
-    let rulesOpened = false;
-    let rulesConfirmed = false;
-    let rulesOpenTimestamp = null;
-    let totalRulesReadMs = 0;
-    let coinClaimed = false;
-    let wonSecretToken = '';
-
-
-    const canvas = document.getElementById('signCanvas');
-    const ctx = canvas.getContext('2d');
-    let isDrawing = false;
-    let hasSignature = false;
-    let brushColor = '#38bdf8';
-
-
-    function setupCanvas() {
-      const wrap = document.getElementById('canvasWrap');
-      const w = wrap ? wrap.clientWidth : 340;
-      const h = 170;
-      if (w > 0 && (canvas.width !== w || canvas.height !== h)) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-      ctx.lineWidth = 3.5;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = brushColor;
+    function toggleHint() {
+      const box = document.getElementById('hint-box');
+      box.style.display = box.style.display === 'block' ? 'none' : 'block';
     }
 
+    async function submitForm(event) {
+      event.preventDefault();
+      
+      const btn = document.querySelector('.submit-btn');
+      btn.disabled = true;
+      btn.innerText = 'Отправка...';
 
-    function getPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      return {
-        x: (e.clientX - rect.left) * (canvas.width / (rect.width || 1)),
-        y: (e.clientY - rect.top) * (canvas.height / (rect.height || 1))
-      };
-    }
+      const name = document.getElementById('name').value;
+      const nickname = document.getElementById('nickname').value;
+      const age = document.getElementById('age').value;
+      const phone = document.getElementById('phone').value;
 
+      const text = `📝 Новая анкета модератора:\n\n` +
+                   `👤 Имя: ${name}\n` +
+                   `🏷 Кличка: ${nickname}\n` +
+                   `🎂 Возраст: ${age}\n` +
+                   `📱 Контакт: ${phone}`;
 
-    canvas.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      if (canvas.width === 0) setupCanvas();
-      ctx.lineWidth = 3.5;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = brushColor;
-      isDrawing = true;
-      hasSignature = true;
-      if (canvas.setPointerCapture) {
-        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-      }
-      document.getElementById('canvasPlaceholder').style.display = 'none';
-      document.getElementById('canvasWrap').classList.remove('error-highlight');
-      document.getElementById('signErrorMsg').style.display = 'none';
-      const pos = getPos(e);
-      ctx.beginPath();
-      ctx.moveTo(pos.x, pos.y);
-      ctx.lineTo(pos.x + 0.1, pos.y + 0.1);
-      ctx.stroke();
-    });
+      const url = 'https://telegram.org' + BOT_TOKEN + '/sendMessage';
 
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: CHAT_ID,
+            text: text
+          })
+        });
 
-    canvas.addEventListener('pointermove', (e) => {
-      if (!isDrawing) return;
-      e.preventDefault();
-      const pos = getPos(e);
-      ctx.lineTo(pos.x, pos.y);
-      ctx.stroke();
-    });
-
-
-    function stopDrawing(e) {
-      if (!isDrawing) return;
-      isDrawing = false;
-      if (e && canvas.releasePointerCapture) {
-        try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
-      }
-    }
-
-
-    canvas.addEventListener('pointerup', stopDrawing);
-    canvas.addEventListener('pointercancel', stopDrawing);
-
-
-    function setBrushColor(color, el) {
-      brushColor = color;
-      ctx.strokeStyle = color;
-      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
-      el.classList.add('active');
-    }
-
-
-    function clearSignature() {
-      setupCanvas();
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      hasSignature = false;
-      document.getElementById('canvasPlaceholder').style.display = 'flex';
-    }
-
-
-    function claimCoin() {
-      if (coinClaimed) return;
-      coinClaimed = true;
-      wonSecretToken = secretTokensPool.at(Math.floor(Math.random() * secretTokensPool.length));
-      document.getElementById('secretCodeDisplay').innerText = wonSecretToken;
-      document.getElementById('coinBtn').classList.add('claimed');
-      const tapBtn = document.getElementById('tapActionBtn');
-      tapBtn.disabled = true;
-      tapBtn.innerText = '✅ МОНЕТКА СОБРАНА';
-      document.getElementById('clickerTitle').innerText = '🎉 ТЫ НАШЁЛ ТАЙНЫЙ ТОКЕН!';
-      document.getElementById('clickerSub').innerText = 'Попытки: 1 / 1 (Больше нажать нельзя)';
-      document.getElementById('tokenRevealBox').classList.remove('hidden');
-      spawnSparkles();
-      syncHeight();
-    }
-
-
-    function spawnSparkles() {
-      const arena = document.getElementById('clickerArena');
-      const icons = ['✨', '⭐', '🪙', '💫'];
-      for (let i = 0; i < 10; i++) {
-        const sp = document.createElement('span');
-        sp.className = 'sparkle-burst';
-        sp.innerText = icons.at(i % icons.length);
-        sp.style.left = '50%';
-        sp.style.top = '45%';
-        const angle = (Math.PI * 2 * i) / 10;
-        const dist = 55 + Math.random() * 45;
-        sp.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
-        sp.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
-        arena.appendChild(sp);
-        setTimeout(() => sp.remove(), 850);
-      }
-    }
-
-
-    function copySecretToken() {
-      if (!wonSecretToken) return;
-      const btn = document.getElementById('copyTokenBtn');
-      if (navigator.clipboard) navigator.clipboard.writeText(wonSecretToken);
-      btn.innerText = 'ГОТОВО ✓';
-      setTimeout(() => { btn.innerText = 'КОПИРОВАТЬ'; }, 1500);
-    }
-
-
-    function generateRandomQuiz() {
-      const targetIdx = Math.floor(Math.random() * allRules.length);
-      const targetRule = allRules.at(targetIdx);
-      const shuffledWrong = allRules.filter((_, i) => i !== targetIdx).sort(() => Math.random() - 0.5).slice(0, 2);
-      const options = [
-        { text: targetRule.text, isCorrect: true },
-        { text: shuffledWrong.at(0).text, isCorrect: false },
-        { text: shuffledWrong.at(1).text, isCorrect: false }
-      ].sort(() => Math.random() - 0.5);
-      return {
-        code: `п. ${targetRule.num}`,
-        title: `О чём гласит правило <span>${targetRule.num} (${targetRule.name})</span>?`,
-        options: options.map(o => o.text),
-        correctIndex: options.findIndex(o => o.isCorrect)
-      };
-    }
-
-
-    let currentQuiz = generateRandomQuiz();
-
-
-    function initQuiz() {
-      document.getElementById('quizQuestionText').innerHTML = currentQuiz.title;
-      const container = document.getElementById('quizOptions');
-      container.innerHTML = '';
-      currentQuiz.options.forEach((opt, idx) => {
-        container.innerHTML += `<label class="radio-option"><input type="radio" name="ruleQuiz" value="${idx}" onchange="clearQuizError()"><span>${opt}</span></label>`;
-      });
-    }
-
-
-    function clearQuizError() {
-      document.getElementById('quizBox').classList.remove('error-highlight');
-      document.getElementById('quizErrorMsg').style.display = 'none';
-      syncHeight();
-    }
-
-
-    function renderRules(list) {
-      const container = document.getElementById('rulesListContainer');
-      if (!list.length) {
-        container.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:20px;">Ничего не найдено</div>';
-        return;
-      }
-      container.innerHTML = list.map(r => `<div class="rule-item"><span class="rule-num">${r.num}</span> <span class="rule-name">${r.name}:</span> ${r.text}</div>`).join('');
-    }
-
-
-    function filterRules() {
-      const q = document.getElementById('rulesSearchInput').value.trim().toLowerCase();
-      renderRules(allRules.filter(r => r.num.toLowerCase().includes(q) || r.name.toLowerCase().includes(q) || r.text.toLowerCase().includes(q)));
-    }
-
-
-    initQuiz();
-    renderRules(allRules);
-
-
-    function syncHeight() {
-      const inner = document.getElementById('flipInner');
-      const front = document.getElementById('cardFront');
-      const back = document.getElementById('cardBack');
-      inner.style.minHeight = (isFlipped ? back.offsetHeight : front.offsetHeight) + 'px';
-    }
-
-
-    window.addEventListener('load', syncHeight);
-    window.addEventListener('resize', syncHeight);
-
-
-    function flipCard() {
-      isFlipped = !isFlipped;
-      const scene = document.getElementById('flipScene');
-      const hint1 = document.getElementById('hint1');
-      const hint2 = document.getElementById('hint2');
-      const hint3 = document.getElementById('hint3');
-      const hintResult = document.getElementById('hintResult');
-      if (isFlipped) {
-        hint1.classList.add('hidden');
-        hint2.classList.add('hidden');
-        hint3.classList.add('hidden');
-        hintResult.classList.add('hidden');
-        if (currentView === 'step1') hint1.classList.remove('hidden');
-        else if (currentView === 'step2') hint2.classList.remove('hidden');
-        else if (currentView === 'step3') hint3.classList.remove('hidden');
-        else if (currentView === 'resultScreen') hintResult.classList.remove('hidden');
-        scene.classList.add('flipped');
-      } else {
-        scene.classList.remove('flipped');
-      }
-      syncHeight();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-
-    // Показывает красную подсказку под незаполненным полем.
-    function showFieldError(id, message = 'Заполните строчку') {
-      const field = document.getElementById(id);
-      const group = field.closest('.form-group');
-      group.classList.add('field-invalid');
-
-      let error = group.querySelector('.field-validation-error');
-      if (!error) {
-        error = document.createElement('span');
-        error.className = 'field-validation-error';
-        group.appendChild(error);
-      }
-      error.textContent = message;
-      return group;
-    }
-
-    function clearFieldError(field) {
-      const group = field.closest('.form-group');
-      if (!group) return;
-      group.classList.remove('field-invalid');
-      const error = group.querySelector('.field-validation-error');
-      if (error) error.remove();
-    }
-
-    // Убираем подсказку, как только пользователь начинает заполнять поле.
-    document.addEventListener('input', (event) => {
-      if (event.target.matches('input, textarea')) clearFieldError(event.target);
-    });
-
-    function validateTextFields(ids) {
-      let firstInvalid = null;
-      ids.forEach(id => {
-        const field = document.getElementById(id);
-        if (!field.value.trim()) {
-          const group = showFieldError(id);
-          if (!firstInvalid) firstInvalid = group;
+        if (response.ok) {
+          document.getElementById('form-container').style.display = 'none';
+          document.getElementById('success-screen').style.display = 'block';
+          document.getElementById('result-text').innerText = 
+            `Спасибо, ${name} (${nickname})! Ваша анкета отправлена.`;
         } else {
-          clearFieldError(field);
+          const errData = await response.json();
+          alert('Ошибка Telegram: ' + (errData.description || 'Проверьте /start в боте'));
+          btn.disabled = false;
+          btn.innerText = 'Отправить анкету';
         }
-      });
-      if (firstInvalid) {
-        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return false;
+      } catch (error) {
+        alert('Ошибка сети. Попробуйте ещё раз.');
+        btn.disabled = false;
+        btn.innerText = 'Отправить анкету';
       }
-      return true;
-    }
-
-    function goBackToStep1() {
-      currentView = 'step1';
-      document.getElementById('step2').classList.add('hidden');
-      document.getElementById('step1').classList.remove('hidden');
-      syncHeight();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function goBackToStep2() {
-      currentView = 'step2';
-      document.getElementById('step3').classList.add('hidden');
-      document.getElementById('step2').classList.remove('hidden');
-      syncHeight();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function goToStep2() {
-      if (!validateTextFields(['userName', 'userNick', 'userAge', 'userPhone'])) return;
-
-      currentView = 'step2';
-      document.getElementById('step1').classList.add('hidden');
-      document.getElementById('step2').classList.remove('hidden');
-      syncHeight();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-
-    function goToStep3() {
-      let firstInvalid = null;
-
-      if (!validateTextFields(['onlineTime', 'communityInfo', 'modExp', 'spamAction'])) {
-        firstInvalid = document.querySelector('#step2 .field-invalid');
-      }
-
-      // Нужно выбрать хотя бы одну смену.
-      const shiftGroup = document.querySelector('#step2 .grid-2').closest('.form-group');
-      if (selectedShifts.length === 0) {
-        shiftGroup.classList.add('field-invalid');
-        let error = shiftGroup.querySelector('.field-validation-error');
-        if (!error) {
-          error = document.createElement('span');
-          error.className = 'field-validation-error';
-          shiftGroup.appendChild(error);
-        }
-        error.textContent = 'Заполните строчку — выберите удобное время';
-        if (!firstInvalid) firstInvalid = shiftGroup;
-      } else {
-        shiftGroup.classList.remove('field-invalid');
-        shiftGroup.querySelector('.field-validation-error')?.remove();
-      }
-
-      const selectedRadio = document.querySelector('input[name="ruleQuiz"]:checked');
-      if (!selectedRadio) {
-        const quizBox = document.getElementById('quizBox');
-        quizBox.classList.add('error-highlight');
-        document.getElementById('quizErrorMsg').style.display = 'block';
-        if (!firstInvalid) firstInvalid = quizBox;
-      } else {
-        document.getElementById('quizBox').classList.remove('error-highlight');
-        document.getElementById('quizErrorMsg').style.display = 'none';
-      }
-
-      if (firstInvalid) {
-        syncHeight();
-        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
-
-      currentView = 'step3';
-      document.getElementById('step2').classList.add('hidden');
-      document.getElementById('step3').classList.remove('hidden');
-      if (!hasSignature) setupCanvas();
-      syncHeight();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-
-    function selectGender(gender, el) {
-      selectedGender = gender;
-      document.getElementById('genderBoy').classList.remove('active');
-      document.getElementById('genderGirl').classList.remove('active');
-      el.classList.add('active');
-    }
-
-
-    function toggleShift(btn, value) {
-      btn.classList.toggle('active');
-      if (selectedShifts.includes(value)) selectedShifts = selectedShifts.filter(item => item !== value);
-      else selectedShifts.push(value);
-
-      if (selectedShifts.length > 0) {
-        const group = btn.closest('.form-group');
-        group.classList.remove('field-invalid');
-        group.querySelector('.field-validation-error')?.remove();
-      }
-    }
-
-
-    function openRulesModal() {
-      if (rulesOpened) {
-        const choco = document.getElementById('chocoAlert');
-        choco.classList.remove('hidden');
-        choco.style.animation = 'none';
-        void choco.offsetWidth;
-        choco.style.animation = 'shakeAlert 0.35s ease';
-        syncHeight();
-        return;
-      }
-      rulesOpened = true;
-      rulesOpenTimestamp = Date.now();
-      document.getElementById('rulesModal').style.display = 'flex';
-    }
-
-
-    function stopRulesTimer() {
-      if (rulesOpenTimestamp !== null) {
-        totalRulesReadMs += (Date.now() - rulesOpenTimestamp);
-        rulesOpenTimestamp = null;
-      }
-    }
-
-
-    function closeRulesModal() {
-      stopRulesTimer();
-      document.getElementById('rulesModal').style.display = 'none';
-      const btn = document.getElementById('openRulesBtn');
-      if (!rulesConfirmed) {
-        btn.classList.add('locked');
-        btn.innerText = '🔒 ПРАВИЛА ЗАКРЫТЫ (ПОПЫТКА ИСЧЕРПАНА)';
-      }
-    }
-
-
-    function confirmRules() {
-      stopRulesTimer();
-      rulesConfirmed = true;
-      document.getElementById('rulesModal').style.display = 'none';
-      const btn = document.getElementById('openRulesBtn');
-      const sec = Math.max(1, Math.round(totalRulesReadMs / 1000));
-      btn.classList.add('read');
-      btn.innerText = `✅ ПРАВИЛА ПРОЧИТАНЫ (${sec} СЕК)`;
-    }
-
-
-    function submitForm() {
-      if (!hasSignature) {
-        document.getElementById('canvasWrap').classList.add('error-highlight');
-        document.getElementById('signErrorMsg').style.display = 'block';
-        syncHeight();
-        return;
-      }
-
-
-      const selectedRadio = document.querySelector('input[name="ruleQuiz"]:checked');
-      currentView = 'resultScreen';
-      document.getElementById('step3').classList.add('hidden');
-      document.getElementById('resultScreen').classList.remove('hidden');
-
-
-      const getVal = (id) => document.getElementById(id).value.trim() || 'Не указано';
-      document.getElementById('resName').innerText = getVal('userName');
-      document.getElementById('resNick').innerText = getVal('userNick');
-      document.getElementById('resAge').innerText = getVal('userAge');
-      document.getElementById('resGender').innerText = selectedGender;
-      document.getElementById('resPhone').innerText = getVal('userPhone');
-      document.getElementById('resOnline').innerText = getVal('onlineTime');
-      document.getElementById('resShifts').innerText = selectedShifts.length ? selectedShifts.join(', ') : 'Не выбрано';
-      document.getElementById('resCommunity').innerText = getVal('communityInfo');
-      document.getElementById('resExp').innerText = getVal('modExp');
-      document.getElementById('resSpam').innerText = getVal('spamAction');
-      document.getElementById('resSignImg').src = canvas.toDataURL('image/png');
-
-
-      const tokenBox = document.getElementById('resTokenBox');
-      if (coinClaimed && wonSecretToken) {
-        document.getElementById('resTokenVal').innerText = `🪙 Монетка активирована (${wonSecretToken})`;
-        tokenBox.classList.remove('hidden');
-      } else {
-        tokenBox.classList.add('hidden');
-      }
-
-
-      const rulesReadSec = Math.max(1, Math.round(totalRulesReadMs / 1000));
-      const resRules = document.getElementById('resRulesRead');
-      if (rulesConfirmed) {
-        if (rulesReadSec < 5) {
-          resRules.innerText = `⚠️ Открывал правила слишком быстро (${rulesReadSec} сек)`;
-          resRules.className = 'res-val warn';
-        } else {
-          resRules.innerText = `✅ Открывал правила (${rulesReadSec} сек)`;
-          resRules.className = 'res-val good';
-        }
-      } else if (rulesOpened) {
-        resRules.innerText = `⚠️ Открывал (${rulesReadSec} сек), но не нажал «Прочитал»`;
-        resRules.className = 'res-val warn';
-      } else {
-        resRules.innerText = '❌ Не открывал вкладку с правилами';
-        resRules.className = 'res-val bad';
-      }
-
-
-      const resQuiz = document.getElementById('resQuizStatus');
-      let isQuizPassed = false;
-      if (selectedRadio && parseInt(selectedRadio.value) === currentQuiz.correctIndex) {
-        resQuiz.innerText = `✅ Верный ответ (${currentQuiz.code})`;
-        resQuiz.className = 'res-val good';
-        isQuizPassed = true;
-      } else {
-        resQuiz.innerText = `❌ Ошибка в ответе (${currentQuiz.code})`;
-        resQuiz.className = 'res-val bad';
-      }
-
-
-      const elapsedSec = Math.max(1, Math.round((Date.now() - startTime) / 1000));
-      const banner = document.getElementById('statusBanner');
-      const sTitle = document.getElementById('statusTitle');
-      const sDesc = document.getElementById('statusDesc');
-      if (!rulesOpened || !isQuizPassed) {
-        banner.className = 'status-banner suspicious';
-        sTitle.innerText = '🔴 ПОДОЗРИТЕЛЬНАЯ ЗАЯВКА';
-        sDesc.innerText = 'Правила не открывал или допущена ошибка в тесте';
-      } else if (!rulesConfirmed || rulesReadSec < 5 || elapsedSec < 20) {
-        banner.className = 'status-banner warning';
-        sTitle.innerText = '🟡 ТРЕБУЕТ ВНИМАНИЯ';
-        sDesc.innerText = 'Правила пролистаны слишком быстро или не подтверждены';
-      } else {
-        banner.className = 'status-banner verified';
-        sTitle.innerText = '🟢 ЗАЯВКА ПРОШЛА ПРОВЕРКУ';
-        sDesc.innerText = 'Правила изучены внимательно, тест сдан успешно';
-      }
-
-
-      const now = new Date();
-      const pad = (n) => String(n).padStart(2, '0');
-      const dateStr = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-      const appId = Math.floor(1000 + Math.random() * 9000);
-      document.getElementById('metaFooter').innerText = `Заявка #${appId} • ${dateStr} • за ${elapsedSec} сек`;
-      syncHeight();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-
-    function editForm() {
-      currentView = 'step1';
-      isFlipped = false;
-      document.getElementById('flipScene').classList.remove('flipped');
-      document.getElementById('resultScreen').classList.add('hidden');
-      document.getElementById('step1').classList.remove('hidden');
-      syncHeight();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   </script>
+
 </body>
 </html>
-
