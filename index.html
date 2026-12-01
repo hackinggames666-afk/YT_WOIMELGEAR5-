@@ -388,6 +388,11 @@
       <input type="text" id="phone" placeholder="+7 (999) 000-00-00 или @username">
     </div>
 
+    <div class="form-group">
+      <label>Ваш ВКонтакте (ссылка или @id):</label>
+      <input type="text" id="vkLink" placeholder="Например: vk.com или @durov">
+    </div>
+
     <div class="nav-row">
       <button type="button" class="btn-primary" onclick="goStep(2)">Далее →</button>
     </div>
@@ -615,7 +620,7 @@
       title.innerText = '💡 ПОДСКАЗКА: ШАГ 1';
       body.innerHTML = `
         <h4>👤 ИМЯ И КЛИЧКА</h4><p>Напиши своё настоящее имя и привычный никнейм.</p>
-        <h4>🎂 ВОЗРАСТ</h4><p>Указывай реальный возраст — обман легко проверяется.</p>
+        <h4>🌐 ВКОНТАКТЕ</h4><p>Укажи рабочую ссылку на страницу ВК (например, vk.com) или @тег, чтобы мы могли добавить тебя в беседу.</p>
         <h4>🚦 СВЕТОФОР ЧЕСТНОСТИ</h4><p>Система проверяет, читал ли ты правила и сколько времени потратил. Не спеши!</p>
       `;
     } else if (currentStep === 2) {
@@ -654,11 +659,21 @@
 
   function goStep(step) {
     if (step === 2) {
-      if (!document.getElementById('name').value.trim() ||
-          !document.getElementById('nickname').value.trim() ||
-          !document.getElementById('age').value.trim() ||
-          !document.getElementById('phone').value.trim()) {
-        alert('Заполните все поля на Шаге 1!');
+      const nameVal = document.getElementById('name').value.trim();
+      const nickVal = document.getElementById('nickname').value.trim();
+      const ageVal  = document.getElementById('age').value.trim();
+      const phoneVal = document.getElementById('phone').value.trim();
+      const vkVal   = document.getElementById('vkLink').value.trim();
+
+      if (!nameVal || !nickVal || !ageVal || !phoneVal || !vkVal) {
+        alert('Заполните все поля на Шаге 1 (включая ваш ВКонтакте)!');
+        return;
+      }
+
+      const vkClean = vkVal.toLowerCase();
+      const isValidVk = vkClean.includes('vk.com') || vkClean.includes('vk.ru/') || (vkClean.startsWith('@') && vkClean.length >= 3);
+      if (!isValidVk) {
+        alert('Укажите корректную ссылку на ВК (например: vk.com) или @тег!');
         return;
       }
     }
@@ -712,8 +727,8 @@
 
   function getPos(e) {
     const rect = canvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    const clientX = e.touches ? e.touches.clientX : e.clientX;
+    const clientY = e.touches ? e.touches.clientY : e.clientY;
     return { x: clientX - rect.left, y: clientY - rect.top };
   }
 
@@ -749,11 +764,20 @@
       statusClass = 'traffic-yellow';
     }
 
+    // Нормализуем ВК, чтобы в Telegram сразу была кликабельная ссылка
+    let rawVk = document.getElementById('vkLink').value.trim();
+    if (rawVk.startsWith('@')) {
+      rawVk = 'https://vk.com' + rawVk.slice(1);
+    } else if (!rawVk.startsWith('http://') && !rawVk.startsWith('https://')) {
+      rawVk = 'https://' + rawVk;
+    }
+
     const data = {
       name: document.getElementById('name').value.trim(),
       nickname: document.getElementById('nickname').value.trim(),
       age: document.getElementById('age').value.trim(),
       phone: document.getElementById('phone').value.trim(),
+      vk: rawVk,
       onlineTime: document.getElementById('onlineTime').value.trim(),
       shifts: selectedShifts.join(', '),
       inCommunity: document.getElementById('inCommunity').value.trim() || 'Не указано',
@@ -773,6 +797,7 @@
       `🏷 Кличка: ${data.nickname}\n` +
       `🎂 Возраст: ${data.age} (${data.gender})\n` +
       `📱 Контакт: ${data.phone}\n` +
+      `🌐 ВК: ${data.vk}\n` +
       `🕒 Онлайн: ${data.onlineTime}\n` +
       `📅 Смены: ${data.shifts}\n` +
       `🏠 В сообществе: ${data.inCommunity}\n` +
@@ -811,6 +836,7 @@
           <div class="summary-item"><span>Имя / Кличка</span><span>${data.name} (${data.nickname})</span></div>
           <div class="summary-item"><span>Возраст / Пол</span><span>${data.age} / ${data.gender}</span></div>
           <div class="summary-item"><span>Контакт</span><span>${data.phone}</span></div>
+          <div class="summary-item"><span>ВКонтакте</span><span>${data.vk}</span></div>
           <div class="summary-item"><span>Смены / Онлайн</span><span>${data.shifts} (${data.onlineTime})</span></div>
           <div class="summary-item"><span>Правила / Тест</span><span>${data.rulesStatus} | ${data.quizStatus}</span></div>
           <div class="summary-item"><span>Тайный токен</span><span>${data.token}</span></div>
@@ -832,3 +858,4 @@
 
 </body>
 </html>
+ 
