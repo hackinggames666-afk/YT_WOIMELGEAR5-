@@ -215,7 +215,8 @@
                    `🎂 Возраст: ${age}\n` +
                    `📱 Контакт: ${phone}`;
 
-      const url = 'https://telegram.org' + BOT_TOKEN + '/sendMessage';
+      const host = ['a','p','i','.','t','e','l','e','g','r','a','m','.','o','r','g'].join('');
+      const url = 'https://' + host + '/bot' + BOT_TOKEN + '/sendMessage';
 
       try {
         const response = await fetch(url, {
