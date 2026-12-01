@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Анкета модератора</title>
+  <title>Анкета Модератора</title>
   <style>
     * {
       box-sizing: border-box;
@@ -17,7 +17,7 @@
       color: #ffffff;
       display: flex;
       justify-content: center;
-      align-items: center;
+      align-items: flex-start;
       min-height: 100vh;
       padding: 16px;
     }
@@ -26,16 +26,29 @@
       background-color: #0d1526;
       border: 1px solid #1e88e5;
       border-radius: 20px;
-      padding: 24px 20px;
+      padding: 22px 18px;
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       box-shadow: 0 0 25px rgba(30, 136, 229, 0.25);
+      margin: auto 0;
     }
 
     .top-bar {
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
       margin-bottom: 16px;
+    }
+
+    .step-badge {
+      background-color: #132238;
+      color: #90caf9;
+      border: 1px solid #263552;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
     }
 
     .hint-btn {
@@ -45,20 +58,8 @@
       border-radius: 20px;
       padding: 6px 14px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-    }
-
-    .hint-box {
-      display: none;
-      background-color: #132238;
-      border-left: 3px solid #4fc3f7;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      color: #b0bec5;
-      margin-bottom: 16px;
-      line-height: 1.4;
     }
 
     h1 {
@@ -67,185 +68,767 @@
       font-size: 24px;
       font-weight: 800;
       line-height: 1.2;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
 
     .form-group {
-      margin-bottom: 16px;
+      margin-bottom: 15px;
     }
 
     label {
       display: block;
       color: #4fc3f7;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       margin-bottom: 6px;
       text-transform: uppercase;
+      line-height: 1.35;
     }
 
-    input {
+    input, textarea, select {
       width: 100%;
       background-color: #151e30;
       border: 1px solid #263552;
       border-radius: 10px;
-      padding: 13px 14px;
+      padding: 12px 14px;
       color: #ffffff;
-      font-size: 15px;
+      font-size: 14px;
       outline: none;
       transition: border-color 0.2s;
     }
 
-    input::placeholder {
-      color: #607d8b;
+    textarea {
+      resize: vertical;
+      min-height: 70px;
     }
 
-    input:focus {
+    input:focus, textarea:focus, select:focus {
       border-color: #4fc3f7;
     }
 
-    .submit-btn {
+    .chip-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      background-color: #151e30;
+      border: 1px solid #263552;
+      color: #b0bec5;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .chip-btn.active {
+      background-color: #0277bd;
+      border-color: #4fc3f7;
+      color: #ffffff;
+    }
+
+    .rules-btn {
       width: 100%;
-      background: linear-gradient(90deg, #0288d1, #29b6f6);
-      color: #050a14;
+      background-color: #132238;
+      border: 1px dashed #4fc3f7;
+      color: #4fc3f7;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .rules-btn.done {
+      border-style: solid;
+      background-color: rgba(46, 125, 50, 0.25);
+      border-color: #66bb6a;
+      color: #81c784;
+    }
+
+    .quiz-box {
+      background-color: #132238;
+      border: 1px solid #263552;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 6px;
+    }
+
+    .quiz-q {
+      font-size: 13px;
+      color: #e0f7fa;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .quiz-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background-color: #151e30;
+      border: 1px solid #263552;
+      color: #cfd8dc;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .quiz-opt.selected {
+      border-color: #4fc3f7;
+      background-color: #01579b;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .canvas-wrap {
+      background-color: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #1e88e5;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 180px;
+      cursor: crosshair;
+    }
+
+    .canvas-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .color-dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+    }
+
+    .clear-btn {
+      background-color: #263552;
+      color: #ff8a80;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-primary, .btn-secondary {
+      flex: 1;
       border: none;
       border-radius: 12px;
-      padding: 15px;
-      font-size: 15px;
+      padding: 14px;
+      font-size: 14px;
       font-weight: 800;
       text-transform: uppercase;
       cursor: pointer;
-      margin-top: 8px;
-      transition: opacity 0.2s;
     }
 
-    .submit-btn:disabled {
+    .btn-primary {
+      background: linear-gradient(90deg, #0288d1, #29b6f6);
+      color: #050a14;
+    }
+
+    .btn-primary:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
 
-    .success-screen {
+    .btn-secondary {
+      background-color: #151e30;
+      color: #90caf9;
+      border: 1px solid #263552;
+      flex: 0.55;
+    }
+
+    /* Светофор и итог */
+    .traffic-box {
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .traffic-green { background: rgba(46,125,50,0.2); border: 1px solid #66bb6a; color: #a5d6a7; }
+    .traffic-yellow { background: rgba(249,168,37,0.2); border: 1px solid #fbc02d; color: #fff59d; }
+    .traffic-red { background: rgba(198,40,40,0.25); border: 1px solid #ef5350; color: #ef9a9a; }
+
+    .summary-item {
+      background-color: #151e30;
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .summary-item span:first-child { color: #4fc3f7; font-weight: 700; font-size: 11px; text-transform: uppercase; }
+    .summary-item span:last-child { color: #ffffff; text-align: right; word-break: break-word; }
+
+    /* Модальные окна */
+    .modal-bg {
       display: none;
-      text-align: center;
-      padding: 20px 0;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 20, 0.88);
+      z-index: 99;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
     }
 
-    .success-screen h2 {
+    .modal-card {
+      background-color: #0d1526;
+      border: 1px solid #1e88e5;
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-card h3 {
       color: #4fc3f7;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      font-size: 16px;
     }
 
-    .success-screen p {
-      color: #b0bec5;
-      font-size: 14px;
-      line-height: 1.5;
+    .modal-card h4 {
+      color: #81d4fa;
+      font-size: 13px;
+      margin: 10px 0 4px;
     }
+
+    .modal-card p {
+      color: #b0bec5;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .coin-box {
+      margin-top: 16px;
+      padding: 14px;
+      background: #132238;
+      border: 1px dashed #ffd54f;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .coin-btn {
+      font-size: 36px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      margin: 8px 0;
+      transition: transform 0.3s;
+    }
+
+    .step-section { display: none; }
+    .step-section.active { display: block; }
   </style>
 </head>
 <body>
 
-  <div class="card">
-    <div id="form-container">
-      <div class="top-bar">
-        <button type="button" class="hint-btn" onclick="toggleHint()">💡 ПОДСКАЗКА</button>
-      </div>
+<div class="card">
+  <div class="top-bar">
+    <div class="step-badge" id="step-indicator">ШАГ 1 ИЗ 3</div>
+    <button type="button" class="hint-btn" onclick="openHint()">💡 ПОДСКАЗКА</button>
+  </div>
 
-      <div id="hint-box" class="hint-box">
-        Заполните все поля корректно. Указывайте реальный возраст и рабочий контакт для связи.
-      </div>
+  <!-- ШАГ 1 -->
+  <div id="step-1" class="step-section active">
+    <h1>Анкета<br>модератора</h1>
 
-      <h1>Анкета<br>модератора</h1>
-
-      <form id="modForm" onsubmit="submitForm(event)">
-        <div class="form-group">
-          <label for="name">Ваше имя:</label>
-          <input type="text" id="name" placeholder="Например: Максим" required>
-        </div>
-
-        <div class="form-group">
-          <label for="nickname">Как вы хотите чтобы мы вас называли (кличка):</label>
-          <input type="text" id="nickname" placeholder="Например: Кот, Алекс" required>
-        </div>
-
-        <div class="form-group">
-          <label for="age">Ваш возраст:</label>
-          <input type="number" id="age" min="10" max="99" placeholder="Например: 16" required>
-        </div>
-
-        <div class="form-group">
-          <label for="phone">Номер телефона или Telegram:</label>
-          <input type="text" id="phone" placeholder="+7 (999) 000-00-00" required>
-        </div>
-
-        <button type="submit" class="submit-btn">Отправить анкету</button>
-      </form>
+    <div class="form-group">
+      <label>Ваше имя:</label>
+      <input type="text" id="name" placeholder="Например: Максим">
     </div>
 
-    <div id="success-screen" class="success-screen">
-      <h2>Заявка отправлена!</h2>
-      <p id="result-text"></p>
+    <div class="form-group">
+      <label>Как вы хотите чтобы мы вас называли (кличка):</label>
+      <input type="text" id="nickname" placeholder="Например: Кот, Алекс">
+    </div>
+
+    <div class="form-group">
+      <label>Ваш возраст:</label>
+      <input type="number" id="age" min="10" max="99" placeholder="Например: 16">
+    </div>
+
+    <div class="form-group">
+      <label>Номер телефона или Telegram:</label>
+      <input type="text" id="phone" placeholder="+7 (999) 000-00-00 или @username">
+    </div>
+
+    <div class="nav-row">
+      <button type="button" class="btn-primary" onclick="goStep(2)">Далее →</button>
     </div>
   </div>
 
-  <script>
-    const BOT_TOKEN = '8609671249:AAE4TyxBymHGg6pobgCL6XwK7VwuEi2lUPM';
-    const CHAT_ID   = '2138445656';
+  <!-- ШАГ 2 -->
+  <div id="step-2" class="step-section">
+    <h1>Анкета<br>модератора</h1>
 
-    function toggleHint() {
-      const box = document.getElementById('hint-box');
-      box.style.display = box.style.display === 'block' ? 'none' : 'block';
+    <div class="form-group">
+      <label>Сколько вы сможете сидеть в соцсети?</label>
+      <input type="text" id="onlineTime" placeholder="Например: 3-4 часа в день">
+    </div>
+
+    <div class="form-group">
+      <label>Удобное время для дежурства (можно несколько):</label>
+      <div class="chip-grid" id="shifts-grid">
+        <div class="chip-btn" onclick="toggleChip(this, 'Утро')">🌅 УТРО</div>
+        <div class="chip-btn" onclick="toggleChip(this, 'День')">☀️ ДЕНЬ</div>
+        <div class="chip-btn" onclick="toggleChip(this, 'Вечер')">🌆 ВЕЧЕР</div>
+        <div class="chip-btn" onclick="toggleChip(this, 'Ночь')">🌙 НОЧЬ</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Давно ли вы в сообществе и читали ли правила?</label>
+      <input type="text" id="inCommunity" placeholder="Например: 5 месяцев, правила читал">
+    </div>
+
+    <div class="form-group">
+      <button type="button" class="rules-btn" id="openRulesBtn" onclick="openRules()">📖 ЧИТАТЬ ВСЕ ПРАВИЛА БЕСЕДЫ</button>
+    </div>
+
+    <div class="form-group">
+      <label>🎲 Случайный вопрос по правилам (обязательно):</label>
+      <div class="quiz-box">
+        <div class="quiz-q" id="quiz-question">Загрузка вопроса...</div>
+        <div id="quiz-options"></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Был ли у вас опыт модерации? (где и сколько):</label>
+      <textarea id="experience" placeholder="Опишите ваш опыт или напишите «Нет опыта»"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Ваши действия при спаме или оскорблениях:</label>
+      <textarea id="spamAction" placeholder="Опишите ваши действия по шагам"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Вы мальчик или девочка?</label>
+      <div class="chip-grid" id="gender-grid">
+        <div class="chip-btn active" onclick="selectGender(this, 'Мальчик')">👦 МАЛЬЧИК</div>
+        <div class="chip-btn" onclick="selectGender(this, 'Девочка')">👧 ДЕВОЧКА</div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button type="button" class="btn-secondary" onclick="goStep(1)">← Назад</button>
+      <button type="button" class="btn-primary" onclick="goStep(3)">Далее →</button>
+    </div>
+  </div>
+
+  <!-- ШАГ 3 -->
+  <div id="step-3" class="step-section">
+    <h1>Подпись<br>кандидата</h1>
+
+    <div class="form-group">
+      <label>✍ Нарисуйте вашу подпись (как в Paint):</label>
+      <div class="canvas-tools">
+        <div class="color-dots">
+          <div class="dot" style="background:#000000" onclick="setPenColor('#000000')"></div>
+          <div class="dot" style="background:#0277bd" onclick="setPenColor('#0277bd')"></div>
+          <div class="dot" style="background:#c62828" onclick="setPenColor('#c62828')"></div>
+        </div>
+        <button type="button" class="clear-btn" onclick="clearCanvas()">🗑 ОЧИСТИТЬ</button>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="sigCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button type="button" class="btn-secondary" onclick="goStep(2)">← Назад</button>
+      <button type="button" class="btn-primary" id="submitBtn" onclick="submitApplication()">Отправить анкету</button>
+    </div>
+  </div>
+
+  <!-- ИТОГОВЫЙ ЭКРАН ПОСЛЕ ОТПРАВКИ -->
+  <div id="step-final" class="step-section">
+    <h1>Заявка<br>отправлена!</h1>
+    <div id="traffic-result" class="traffic-box"></div>
+    <div id="summary-list"></div>
+    <img id="final-sig-img" style="width:100%; border-radius:10px; border:1px solid #1e88e5; margin-top:10px; background:#fff;" alt="Подпись">
+  </div>
+</div>
+
+<!-- МОДАЛКА ПОДСКАЗКИ -->
+<div class="modal-bg" id="hintModal">
+  <div class="modal-card">
+    <h3 id="hint-title">💡 ПОДСКАЗКА</h3>
+    <div id="hint-body"></div>
+
+    <!-- Тайная монетка на Шаге 2 -->
+    <div class="coin-box" id="coin-section" style="display:none;">
+      <div style="font-size:12px; color:#ffd54f; font-weight:800;">🪙 ТАЙНАЯ МОНЕТКА УДАЧИ</div>
+      <div style="font-size:12px; color:#b0bec5; margin-top:4px;" id="coin-status">Нажми на монетку (доступно: 1 / 1)</div>
+      <button type="button" class="coin-btn" id="coinBtn" onclick="flipCoin()">🪙</button>
+      <div id="coin-reward" style="display:none; font-size:13px; color:#81c784; font-weight:700;"></div>
+    </div>
+
+    <button type="button" class="btn-primary" style="width:100%; margin-top:16px;" onclick="closeModals()">↻ ВЕРНУТЬСЯ К АНКЕТЕ</button>
+  </div>
+</div>
+
+<!-- МОДАЛКА ПРАВИЛ -->
+<div class="modal-bg" id="rulesModal">
+  <div class="modal-card">
+    <h3>📖 ПРАВИЛА БЕСЕДЫ</h3>
+    <p style="margin-bottom:10px;">
+      1.1. Запрещены оскорбления участников, провокации и токсичное поведение.<br><br>
+      1.2. Запрещён спам, флуд однотипными сообщениями и реклама сторонних ресурсов без согласования.<br><br>
+      2.1. Модератор обязан сохранять нейтралитет и решать конфликты без агрессии.<br><br>
+      3.4. За нарушение правил выдаётся устное предупреждение, затем мут на 1 час, при повторе — бан с отчётом главному админу.<br><br>
+      6.1. Запрещён слив админ-информации и злоупотребление правами модератора.
+    </p>
+    <button type="button" class="btn-primary" style="width:100%;" onclick="confirmRules()">✅ Я ПРОЧИТАЛ(А) ВСЕ ПРАВИЛА</button>
+  </div>
+</div>
+
+<script>
+  const BOT_TOKEN = '8609671249:AAE4TyxBymHGg6pobgCL6XwK7VwuEi2lUPM';
+  const CHAT_ID   = '2138445656';
+
+  const startTime = Date.now();
+  let currentStep = 1;
+  let selectedShifts = [];
+  let selectedGender = 'Мальчик';
+  let rulesOpened = false;
+  let rulesConfirmed = false;
+  let secretToken = 'Не активирован';
+  let coinUsed = false;
+
+  // Случайный вопрос по правилам
+  const questions = [
+    {
+      q: 'Пункт 3.4: Какой порядок наказаний при спаме или нарушениях?',
+      opts: ['Сразу вечный бан без объяснений', 'Предупреждение -> мут -> бан с отчётом админу', 'Игнорировать нарушение'],
+      correct: 1
+    },
+    {
+      q: 'Пункт 6.1: Что строго запрещено модератору?',
+      opts: ['Помогать новичкам', 'Слив админ-информации и злоупотребление правами', 'Дежурить вечером'],
+      correct: 1
+    },
+    {
+      q: 'Пункт 2.1: Как модератор должен вести себя в конфликте?',
+      opts: ['Сохранять нейтралитет и решать спор без агрессии', 'Оскорбить зачинщика в ответ', 'Выйти из беседы'],
+      correct: 0
+    }
+  ];
+  const activeQuiz = questions[Math.floor(Math.random() * questions.length)];
+  let selectedAnswer = null;
+
+  function initQuiz() {
+    document.getElementById('quiz-question').innerText = activeQuiz.q;
+    const box = document.getElementById('quiz-options');
+    box.innerHTML = '';
+    activeQuiz.opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quiz-opt';
+      btn.innerText = opt;
+      btn.onclick = () => {
+        document.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedAnswer = idx;
+      };
+      box.appendChild(btn);
+    });
+  }
+  initQuiz();
+
+  function toggleChip(el, val) {
+    el.classList.toggle('active');
+    if (selectedShifts.includes(val)) {
+      selectedShifts = selectedShifts.filter(s => s !== val);
+    } else {
+      selectedShifts.push(val);
+    }
+  }
+
+  function selectGender(el, val) {
+    document.querySelectorAll('#gender-grid .chip-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    selectedGender = val;
+  }
+
+  function openRules() {
+    if (rulesOpened) {
+      alert('Кнопка правил открывается только 1 раз!');
+      return;
+    }
+    rulesOpened = true;
+    document.getElementById('rulesModal').style.display = 'flex';
+  }
+
+  function confirmRules() {
+    rulesConfirmed = true;
+    const btn = document.getElementById('openRulesBtn');
+    btn.classList.add('done');
+    btn.innerText = '✅ ПРАВИЛА ПРОЧИТАНЫ';
+    closeModals();
+  }
+
+  function openHint() {
+    const title = document.getElementById('hint-title');
+    const body = document.getElementById('hint-body');
+    const coinSec = document.getElementById('coin-section');
+    coinSec.style.display = 'none';
+
+    if (currentStep === 1) {
+      title.innerText = '💡 ПОДСКАЗКА: ШАГ 1';
+      body.innerHTML = `
+        <h4>👤 ИМЯ И КЛИЧКА</h4><p>Напиши своё настоящее имя и привычный никнейм.</p>
+        <h4>🎂 ВОЗРАСТ</h4><p>Указывай реальный возраст — обман легко проверяется.</p>
+        <h4>🚦 СВЕТОФОР ЧЕСТНОСТИ</h4><p>Система проверяет, читал ли ты правила и сколько времени потратил. Не спеши!</p>
+      `;
+    } else if (currentStep === 2) {
+      title.innerText = '💡 ПОДСКАЗКА: ШАГ 2';
+      body.innerHTML = `
+        <h4>🕒 АКТИВНОСТЬ И СМЕНЫ</h4><p>Укажи часы онлайн и выбери удобные смены.</p>
+        <h4>📖 ЧТЕНИЕ ПРАВИЛ</h4><p>Нажми кнопку правил (открывается 1 раз!) и подтверди прочтение.</p>
+        <h4>⚔ ВОПРОС ПРО СПАМ</h4><p>Опиши действия по шагам: удаление, предупреждение/мут, доклад админу.</p>
+      `;
+      coinSec.style.display = 'block';
+    } else {
+      title.innerText = '💡 ПОДСКАЗКА: ШАГ 3';
+      body.innerHTML = `
+        <h4>✍ ЭЛЕКТРОННАЯ ПОДПИСЬ</h4><p>Нарисуй свою роспись или инициалы пальцем на белом холсте.</p>
+        <h4>📜 ЧТО ОЗНАЧАЕТ ПОДПИСЬ</h4><p>Подпись подтверждает честность данных и согласие с правилами.</p>
+      `;
+    }
+    document.getElementById('hintModal').style.display = 'flex';
+  }
+
+  function flipCoin() {
+    if (coinUsed) return;
+    coinUsed = true;
+    const code = 'MOD-' + Math.floor(1000 + Math.random() * 9000);
+    secretToken = '🪙 ' + code;
+    document.getElementById('coin-status').innerText = 'Доступно нажатий: 0 / 1';
+    const rev = document.getElementById('coin-reward');
+    rev.style.display = 'block';
+    rev.innerText = `🎉 Выбит токен ${code}! Он прикреплён к анкете.`;
+  }
+
+  function closeModals() {
+    document.getElementById('hintModal').style.display = 'none';
+    document.getElementById('rulesModal').style.display = 'none';
+  }
+
+  function goStep(step) {
+    if (step === 2) {
+      if (!document.getElementById('name').value.trim() ||
+          !document.getElementById('nickname').value.trim() ||
+          !document.getElementById('age').value.trim() ||
+          !document.getElementById('phone').value.trim()) {
+        alert('Заполните все поля на Шаге 1!');
+        return;
+      }
+    }
+    if (step === 3) {
+      if (!document.getElementById('onlineTime').value.trim() ||
+          selectedShifts.length === 0 ||
+          selectedAnswer === null ||
+          !document.getElementById('experience').value.trim() ||
+          !document.getElementById('spamAction').value.trim()) {
+        alert('Заполните все поля, выберите смены и ответьте на вопрос по правилам!');
+        return;
+      }
     }
 
-    async function submitForm(event) {
-      event.preventDefault();
-      
-      const btn = document.querySelector('.submit-btn');
-      btn.disabled = true;
-      btn.innerText = 'Отправка...';
+    currentStep = step;
+    document.querySelectorAll('.step-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('step-' + step).classList.add('active');
+    document.getElementById('step-indicator').innerText = `ШАГ ${step} ИЗ 3`;
+    if (step === 3) resizeCanvas();
+  }
 
-      const name = document.getElementById('name').value;
-      const nickname = document.getElementById('nickname').value;
-      const age = document.getElementById('age').value;
-      const phone = document.getElementById('phone').value;
+  // Холст для подписи
+  const canvas = document.getElementById('sigCanvas');
+  const ctx = canvas.getContext('2d');
+  let drawing = false;
+  let hasDrawn = false;
+  let penColor = '#000000';
 
-      const text = `📝 Новая анкета модератора:\n\n` +
-                   `👤 Имя: ${name}\n` +
-                   `🏷 Кличка: ${nickname}\n` +
-                   `🎂 Возраст: ${age}\n` +
-                   `📱 Контакт: ${phone}`;
+  function resizeCanvas() {
+    const ratio = Math.max(window.devicePixelRatio || 1, 1);
+    canvas.width = canvas.offsetWidth * ratio;
+    canvas.height = canvas.offsetHeight * ratio;
+    ctx.scale(ratio, ratio);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.offsetWidth, canvas.offsetHeight);
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = penColor;
+  }
 
-      const host = ['a','p','i','.','t','e','l','e','g','r','a','m','.','o','r','g'].join('');
-      const url = 'https://' + host + '/bot' + BOT_TOKEN + '/sendMessage';
+  function setPenColor(c) {
+    penColor = c;
+    ctx.strokeStyle = c;
+  }
 
-      try {
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: CHAT_ID,
-            text: text
-          })
-        });
+  function clearCanvas() {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.offsetWidth, canvas.offsetHeight);
+    hasDrawn = false;
+  }
 
-        if (response.ok) {
-          document.getElementById('form-container').style.display = 'none';
-          document.getElementById('success-screen').style.display = 'block';
-          document.getElementById('result-text').innerText = 
-            `Спасибо, ${name} (${nickname})! Ваша анкета отправлена.`;
-        } else {
-          const errData = await response.json();
-          alert('Ошибка Telegram: ' + (errData.description || 'Проверьте /start в боте'));
-          btn.disabled = false;
-          btn.innerText = 'Отправить анкету';
-        }
-      } catch (error) {
-        alert('Ошибка сети. Попробуйте ещё раз.');
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  }
+
+  canvas.addEventListener('mousedown', e => { drawing = true; hasDrawn = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+  canvas.addEventListener('mousemove', e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+  window.addEventListener('mouseup', () => drawing = false);
+
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; hasDrawn = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+  canvas.addEventListener('touchmove', e => { e.preventDefault(); if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
+  canvas.addEventListener('touchend', () => drawing = false);
+
+  async function submitApplication() {
+    if (!hasDrawn) {
+      alert('⚠ Поставьте вашу подпись на холсте!');
+      return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerText = 'Отправка...';
+
+    const elapsedSec = Math.round((Date.now() - startTime) / 1000);
+    const quizPassed = selectedAnswer === activeQuiz.correct;
+
+    // Светофор честности
+    let statusText = '🟢 НАДЁЖНАЯ ЗАЯВКА';
+    let statusClass = 'traffic-green';
+    if (!rulesConfirmed || !quizPassed || elapsedSec < 15) {
+      statusText = '🔴 ПОДОЗРИТЕЛЬНАЯ ЗАЯВКА (правила не открыты, ошибка в тесте или слишком быстро)';
+      statusClass = 'traffic-red';
+    } else if (elapsedSec < 30) {
+      statusText = '🟡 ПРОВЕРИТЬ ВНИМАТЕЛЬНЕЕ (заполнено довольно быстро)';
+      statusClass = 'traffic-yellow';
+    }
+
+    const data = {
+      name: document.getElementById('name').value.trim(),
+      nickname: document.getElementById('nickname').value.trim(),
+      age: document.getElementById('age').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      onlineTime: document.getElementById('onlineTime').value.trim(),
+      shifts: selectedShifts.join(', '),
+      inCommunity: document.getElementById('inCommunity').value.trim() || 'Не указано',
+      rulesStatus: rulesConfirmed ? '✅ Прочитал правила' : '❌ Не открывал правила',
+      quizStatus: quizPassed ? '✅ Тест сдан верно' : '❌ Ошибка в тесте',
+      experience: document.getElementById('experience').value.trim(),
+      spamAction: document.getElementById('spamAction').value.trim(),
+      gender: selectedGender,
+      token: secretToken,
+      timeSpent: elapsedSec + ' сек.'
+    };
+
+    const caption =
+      `📝 НОВАЯ АНКЕТА МОДЕРАТОРА\n` +
+      `${statusText}\n\n` +
+      `👤 Имя: ${data.name}\n` +
+      `🏷 Кличка: ${data.nickname}\n` +
+      `🎂 Возраст: ${data.age} (${data.gender})\n` +
+      `📱 Контакт: ${data.phone}\n` +
+      `🕒 Онлайн: ${data.onlineTime}\n` +
+      `📅 Смены: ${data.shifts}\n` +
+      `🏠 В сообществе: ${data.inCommunity}\n` +
+      `📖 Правила: ${data.rulesStatus}\n` +
+      `🎲 Тест: ${data.quizStatus}\n` +
+      `🛡 Опыт: ${data.experience}\n` +
+      `⚔ При спаме: ${data.spamAction}\n` +
+      `🪙 Токен: ${data.token}\n` +
+      `⏱ Время заполнения: ${data.timeSpent}`;
+
+    const host = ['a','p','i','.','t','e','l','e','g','r','a','m','.','o','r','g'].join('');
+    const photoUrl = 'https://' + host + '/bot' + BOT_TOKEN + '/sendPhoto';
+
+    try {
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      const formData = new FormData();
+      formData.append('chat_id', CHAT_ID);
+      formData.append('photo', blob, 'signature.png');
+      formData.append('caption', caption.slice(0, 1020));
+
+      const response = await fetch(photoUrl, {
+        method: 'POST',
+        body: formData
+      });
+
+      if (response.ok) {
+        document.querySelectorAll('.step-section').forEach(s => s.classList.remove('active'));
+        document.getElementById('step-final').classList.add('active');
+        document.getElementById('step-indicator').innerText = 'ГОТОВО';
+
+        const tr = document.getElementById('traffic-result');
+        tr.className = 'traffic-box ' + statusClass;
+        tr.innerText = statusText;
+
+        document.getElementById('summary-list').innerHTML = `
+          <div class="summary-item"><span>Имя / Кличка</span><span>${data.name} (${data.nickname})</span></div>
+          <div class="summary-item"><span>Возраст / Пол</span><span>${data.age} / ${data.gender}</span></div>
+          <div class="summary-item"><span>Контакт</span><span>${data.phone}</span></div>
+          <div class="summary-item"><span>Смены / Онлайн</span><span>${data.shifts} (${data.onlineTime})</span></div>
+          <div class="summary-item"><span>Правила / Тест</span><span>${data.rulesStatus} | ${data.quizStatus}</span></div>
+          <div class="summary-item"><span>Тайный токен</span><span>${data.token}</span></div>
+        `;
+        document.getElementById('final-sig-img').src = canvas.toDataURL('image/png');
+      } else {
+        const err = await response.json();
+        alert('Ошибка Telegram: ' + (err.description || 'Не удалось отправить'));
         btn.disabled = false;
         btn.innerText = 'Отправить анкету';
       }
+    } catch (e) {
+      alert('Ошибка сети. Проверьте VPN и попробуйте ещё раз.');
+      btn.disabled = false;
+      btn.innerText = 'Отправить анкету';
     }
-  </script>
+  }
+</script>
 
 </body>
 </html>
